@@ -1,4 +1,5 @@
 package com.example.security_imp.controller;
+import com.example.security_imp.config.TokenConfig;
 import com.example.security_imp.dto.request.LoginRequest;
 import com.example.security_imp.dto.request.RegisterUserRequest;
 import com.example.security_imp.dto.response.LoginResponse;
@@ -28,19 +29,24 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
 
-    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+    private final TokenConfig tokenConfig;
+
+    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,TokenConfig tokenConfig) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
+        this.tokenConfig = tokenConfig;
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request){
      UsernamePasswordAuthenticationToken  userAndPass  = new  UsernamePasswordAuthenticationToken(request.email(), request.password());
      Authentication authentication = authenticationManager.authenticate(userAndPass);
-     return null;
+     User user = (User) authentication.getPrincipal();
+     String token = tokenConfig.generateToken(user);
+     return ResponseEntity.ok(new LoginResponse(token));
     }
-
+ @PostMapping("/register")
     public ResponseEntity<RegisterUserResponse> register(@Valid @RequestBody RegisterUserRequest request){
         User  newUser = new User();
 
